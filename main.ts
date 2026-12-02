@@ -25,7 +25,11 @@ if (!fs.existsSync(shotsDir)) {
 }
 
 // Start from a clean output directory so stale files can never leak in.
-fs.rmSync(outDir, { recursive: true, force: true });
+// /output is a root-owned mount point: never remove it itself, only the
+// entries inside it (the grader starts it empty, but stale runs may reuse it).
+for (const entry of fs.readdirSync(outDir)) {
+  fs.rmSync(path.join(outDir, entry), { recursive: true, force: true });
+}
 fs.mkdirSync(outDir, { recursive: true });
 fs.cpSync(gameDir, path.join(outDir, "game"), { recursive: true });
 fs.cpSync(shotsDir, path.join(outDir, "screenshots"), { recursive: true });
